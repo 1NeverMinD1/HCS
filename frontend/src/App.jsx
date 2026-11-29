@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import { LocaleProvider } from "./context/LocaleContext.jsx";
 import { useYandexMetrika } from "./utils/useYandexMetrika.js";
+import { useMetaPixel } from "./utils/useMetaPixel.js";
 
 import Header from "./components/header/Header.jsx";
 import Footer from "./components/footer/Footer.jsx";
@@ -67,6 +68,7 @@ const Terms = lazy(() => import("./components/footer-links/Terms.jsx"));
 
 export default function App() {
   useYandexMetrika();
+  useMetaPixel();
   const { pathname } = useLocation();
 
   useEffect(() => {

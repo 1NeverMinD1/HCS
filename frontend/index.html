@@ -104,10 +104,26 @@
       gtag("config", "G-6L84ZVGCWX");
       gtag("config", "AW-11519161480");
 
+      !(function (f) {
+        if (f.fbq) return;
+        var n = (f.fbq = function () {
+          n.callMethod
+            ? n.callMethod.apply(n, arguments)
+            : n.queue.push(arguments);
+        });
+        if (!f._fbq) f._fbq = n;
+        n.push = n;
+        n.loaded = !0;
+        n.version = "2.0";
+        n.queue = [];
+      })(window);
+      fbq("init", "1826908791932991");
+
       (function () {
         var sources = [
           "https://mc.yandex.ru/metrika/tag.js?id=110367191",
           "https://www.googletagmanager.com/gtag/js?id=AW-11519161480",
+          "https://connect.facebook.net/en_US/fbevents.js",
         ];
         function load() {
           sources.forEach(function (src) {

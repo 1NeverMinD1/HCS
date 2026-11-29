@@ -513,6 +513,9 @@ export default function NewsContent() {
           page_title: getLangField(activeItem, "title", locale),
         });
       }
+      if (window.fbq) {
+        window.fbq("track", "PageView");
+      }
     }
   }, [activeItem, locale]);
 
