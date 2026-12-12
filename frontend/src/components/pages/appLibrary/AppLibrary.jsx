@@ -25,7 +25,7 @@ export const APP_TEXTS = {
     back: "Назад",
   },
   kk: {
-    title: "ЖКХ 24 мақалалар базасы",
+    title: "ЖКХ 24 мақалалары мен блогтары",
     search: "Мақалалар бойынша іздеу",
     all: "Барлығы",
     articles: "Мақалалар",
@@ -249,10 +249,9 @@ export default function AppLibrary() {
         {items.map((item) => {
           const img = item[imageField];
           const photo = getImageUrl(
-            img?.formats?.small?.url ||
-              img?.formats?.thumbnail?.url ||
-              img?.url,
+            img?.formats?.medium?.url || img?.formats?.small?.url || img?.url,
           );
+          const desc = getLangField(item, "desc", locale);
           return (
             <Link
               key={item.id}
@@ -272,6 +271,7 @@ export default function AppLibrary() {
                 <p className="applib__card-title">
                   {getLangField(item, "title", locale)}
                 </p>
+                {desc && <p className="applib__card-desc">{desc}</p>}
                 <p className="applib__card-date">
                   {formatLocalizedDate(item.publishDate, locale)}
                 </p>
