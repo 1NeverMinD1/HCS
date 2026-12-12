@@ -1,0 +1,278 @@
+@use "../../../variables";
+@use "../../../mixins/RichTextStyles" as *;
+
+.applib {
+  max-width: 640px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+  background-color: white;
+
+  .applib__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .applib__head {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin: -16px -16px 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgb(240, 240, 240);
+    background-color: white;
+
+    .applib__top {
+      margin-bottom: 12px;
+    }
+  }
+
+  .applib__logo {
+    display: block;
+    width: auto;
+    height: 32px;
+  }
+
+  .applib__langs {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+  }
+
+  .applib__lang {
+    padding: 4px 8px;
+    border-radius: 8px;
+    color: variables.$text-color;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &--active {
+      background-color: variables.$primary-color;
+      color: white;
+    }
+  }
+
+  .applib__search {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgb(220, 220, 220);
+    border-radius: 12px;
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+
+    &:focus {
+      border-color: variables.$primary-color;
+    }
+  }
+
+  .applib__tabs {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .applib__tab {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid rgb(220, 220, 220);
+    border-radius: 10px;
+    background-color: white;
+    color: variables.$text-color;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &--active {
+      border-color: variables.$primary-color;
+      background-color: variables.$primary-color;
+      color: white;
+    }
+  }
+
+  .applib__cats {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .applib__cat {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border: 1px solid rgb(220, 220, 220);
+    border-radius: 999px;
+    background-color: white;
+    color: variables.$text-color;
+    font: inherit;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &--active {
+      border-color: variables.$primary-color;
+      color: variables.$primary-color;
+      font-weight: 600;
+    }
+  }
+
+  .applib__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .applib__card {
+    display: flex;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid rgb(235, 235, 235);
+    border-radius: 12px;
+    color: black;
+    text-decoration: none;
+  }
+
+  .applib__card-img {
+    flex-shrink: 0;
+    width: 96px;
+    height: 72px;
+    border-radius: 8px;
+    object-fit: cover;
+    background-color: rgb(240, 240, 240);
+  }
+
+  .applib__card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .applib__card-title {
+    display: -webkit-box;
+    overflow: hidden;
+    color: black;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  .applib__card-date {
+    font-size: 12px;
+    opacity: 0.6;
+  }
+
+  .applib__status {
+    margin-top: 20px;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  .applib__more {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid variables.$primary-color;
+    border-radius: 10px;
+    background-color: white;
+    color: variables.$primary-color;
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .applib__back {
+    padding: 6px 0;
+    border: none;
+    background: none;
+    color: variables.$primary-color;
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .applib__reader-title {
+    font-size: 24px;
+    line-height: 1.25;
+  }
+
+  .applib__reader-meta {
+    margin-top: 8px;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+
+  .applib__reader-cover {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    border-radius: 12px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .applib__reader-desc {
+    margin-top: 14px;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .applib__reader-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+    @include rich-text-styles;
+
+    p {
+      font-size: 16px;
+      line-height: 1.6;
+      text-indent: 0;
+    }
+
+    ul li,
+    ol li {
+      font-size: 16px;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin-left: 0;
+    }
+
+    blockquote {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .richtext-table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+}

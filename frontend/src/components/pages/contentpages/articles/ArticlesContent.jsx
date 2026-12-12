@@ -75,7 +75,7 @@ export const ARTICLES_POPULATE_QUERY =
   `&populate[videos][fields][9]=ai_generated` +
   `&populate[videos][fields][10]=slug`;
 
-function renderBlock(block, i, locale, t, scripts = [], videos = []) {
+export function renderBlock(block, i, locale, t, scripts = [], videos = []) {
   const renderChildren = (children = []) =>
     children.map((child, j) => {
       let content = child.text || "";

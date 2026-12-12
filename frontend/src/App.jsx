@@ -51,6 +51,12 @@ const TagPage = lazy(
 );
 
 const Sitemap = lazy(() => import("./components/sitemap/Sitemap.jsx"));
+const AppLibrary = lazy(
+  () => import("./components/pages/appLibrary/AppLibrary.jsx"),
+);
+const AppReader = lazy(
+  () => import("./components/pages/appLibrary/AppReader.jsx"),
+);
 
 // FooterLinks
 
@@ -70,6 +76,7 @@ export default function App() {
   useYandexMetrika();
   useMetaPixel();
   const { pathname } = useLocation();
+  const isAppMode = /^\/(ru|kk|en)\/app(\/|$)/.test(pathname);
 
   useEffect(() => {
     if ("scrollRestoration" in window.history) {
@@ -84,7 +91,7 @@ export default function App() {
   return (
     <LocaleProvider>
       <div className="main">
-        <Header />
+        {!isAppMode && <Header />}
         <main className="main__content">
           <Suspense fallback={null}>
             <Routes>
@@ -146,6 +153,9 @@ export default function App() {
               <Route path="/:locale/category/:id" element={<CategoryPage />} />
               {/* Тег */}
               <Route path="/:locale/tag/:id" element={<TagPage />} />
+              {/* База статей для приложения */}
+              <Route path="/:locale/app" element={<AppLibrary />} />
+              <Route path="/:locale/app/:type/:slug" element={<AppReader />} />
               {/* 404 */}
               <Route path="*" element={<NotFoundContent />} />
               {/* Preview */}
@@ -156,10 +166,14 @@ export default function App() {
             </Routes>
           </Suspense>
         </main>
-        <hr className="main_divide" />
-        <div className="wrapper">
-          <Footer />
-        </div>
+        {!isAppMode && (
+          <>
+            <hr className="main_divide" />
+            <div className="wrapper">
+              <Footer />
+            </div>
+          </>
+        )}
       </div>
     </LocaleProvider>
   );
