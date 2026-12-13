@@ -143,7 +143,7 @@ function slugify(text) {
     .join("")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 80)
+    .replace(/^(.{0,80})(-.*)?$/, "$1")
     .replace(/-+$/, "");
 }
 
