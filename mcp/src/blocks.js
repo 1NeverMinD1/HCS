@@ -52,7 +52,12 @@ export function blocksToMarkdown(blocks) {
             )
             .join("\n");
         case "code":
+          if (block.language === "plaintext") {
+            return `[[embed:${inlineToMarkdown(block.children).trim()}]]`;
+          }
           return `\`\`\`\n${inlineToMarkdown(block.children)}\n\`\`\``;
+        case "horizontal-line":
+          return "---";
         case "image":
           return `![${block.image?.alternativeText || ""}](${block.image?.url || ""})`;
         case "table":
