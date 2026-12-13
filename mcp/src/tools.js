@@ -3,6 +3,7 @@ import { z } from "zod";
 import { config, TYPES } from "./config.js";
 import { strapi, query } from "./strapi.js";
 import { blocksToMarkdown } from "./blocks.js";
+import { registerDraftTools } from "./drafts.js";
 
 const typeSchema = z
   .enum(["articles", "news", "blogs", "events"])
@@ -51,31 +52,45 @@ export function createServer() {
     {
       title: "Справочники ЖКХ 24",
       description:
-        "Возвращает теги, категории (статьи, блоги, события), рубрики новостей и авторов с их documentId. Используй перед поиском по тегу или перед созданием черновика, чтобы выбрать существующие теги, категории и автора.",
+        "Возвращает теги, категории (статьи, блоги, события), рубрики новостей и авторов с их documentId, а также скрипты (name для вставки [[embed:name]]) и видео (slug для вставки [[video:slug]]). Используй перед поиском по тегу или перед созданием черновика, чтобы выбрать существующие теги, категории, автора, скрипты и видео.",
       inputSchema: {},
       annotations: { readOnlyHint: true },
     },
     safe(async () => {
-      const [tags, categories, rubrics, authors] = await Promise.all([
-        strapi(
-          `tags?${query({ "fields[0]": "name_ru", "pagination[pageSize]": 200 })}`,
-        ),
-        strapi(
-          `categories?${query({ "fields[0]": "name_ru", "pagination[pageSize]": 200 })}`,
-        ),
-        strapi(
-          `header-cats?${query({ "fields[0]": "name_ru", "pagination[pageSize]": 200 })}`,
-        ),
-        strapi(
-          `authors?${query({
-            "fields[0]": "name_ru",
-            "fields[1]": "position_ru",
-            "fields[2]": "slug",
-            "fields[3]": "isReal",
-            "pagination[pageSize]": 200,
-          })}`,
-        ),
-      ]);
+      const [tags, categories, rubrics, authors, scripts, videos] =
+        await Promise.all([
+          strapi(
+            `tags?${query({ "fields[0]": "name_ru", "pagination[pageSize]": 200 })}`,
+          ),
+          strapi(
+            `categories?${query({ "fields[0]": "name_ru", "pagination[pageSize]": 200 })}`,
+          ),
+          strapi(
+            `header-cats?${query({ "fields[0]": "name_ru", "pagination[pageSize]": 200 })}`,
+          ),
+          strapi(
+            `authors?${query({
+              "fields[0]": "name_ru",
+              "fields[1]": "position_ru",
+              "fields[2]": "slug",
+              "fields[3]": "isReal",
+              "pagination[pageSize]": 200,
+            })}`,
+          ),
+          strapi(
+            `scripts?${query({ "fields[0]": "name", "fields[1]": "script_desc", "pagination[pageSize]": 200 })}`,
+          ),
+          strapi(
+            `videos?${query({
+              status: "draft",
+              sort: "upload_date:desc",
+              "fields[0]": "slug",
+              "fields[1]": "title_ru",
+              "fields[2]": "is_short",
+              "pagination[pageSize]": 100,
+            })}`,
+          ),
+        ]);
 
       return json({
         tags: names(tags.data),
@@ -87,6 +102,15 @@ export function createServer() {
           position: author.position_ru,
           slug: author.slug,
           isReal: author.isReal !== false,
+        })),
+        scripts: (scripts.data || []).map((item) => ({
+          name: item.name,
+          description: item.script_desc,
+        })),
+        videos: (videos.data || []).map((item) => ({
+          slug: item.slug,
+          title: item.title_ru,
+          isShort: Boolean(item.is_short),
         })),
       });
     }),
@@ -213,5 +237,6 @@ export function createServer() {
     }),
   );
 
+  registerDraftTools(server);
   return server;
 }

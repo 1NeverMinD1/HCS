@@ -20,6 +20,9 @@ export const config = {
   ),
   strapiToken: required("STRAPI_TOKEN"),
   siteUrl: "https://zhkh24.kz",
+  adminUrl: (
+    process.env.STRAPI_ADMIN_URL || "https://api.zhkh24.kz/admin"
+  ).replace(/\/+$/, ""),
   dataDir: fileURLToPath(new URL("../data/", import.meta.url)),
 };
 
