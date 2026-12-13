@@ -7,7 +7,13 @@ import { formatLocalizedDate } from "../../../utils/dateLocale.js";
 import { useTranslation } from "../../../utils/useTranslation.js";
 import SEO from "../../SEO/SEO.jsx";
 import { renderBlock } from "../contentpages/articles/ArticlesContent.jsx";
-import { API, APP_TEXTS, APP_TYPES, AppLangSwitch } from "./AppLibrary.jsx";
+import {
+  API,
+  APP_TEXTS,
+  APP_TYPES,
+  AppAuthor,
+  AppLangSwitch,
+} from "./AppLibrary.jsx";
 import "./_AppLibrary.scss";
 
 export default function AppReader() {
@@ -37,6 +43,11 @@ export default function AppReader() {
         `&populate[authors][fields][0]=name_ru` +
         `&populate[authors][fields][1]=name_kk` +
         `&populate[authors][fields][2]=name_en` +
+        `&populate[authors][fields][3]=position_ru` +
+        `&populate[authors][fields][4]=position_kk` +
+        `&populate[authors][fields][5]=position_en` +
+        `&populate[authors][populate][profile_img][fields][0]=url` +
+        `&populate[authors][populate][profile_img][fields][1]=formats` +
         `&populate[scripts][fields][0]=name` +
         `&populate[scripts][fields][1]=script` +
         `&populate[videos]=true`,
@@ -87,7 +98,6 @@ export default function AppReader() {
 
   const title = getLangField(item, "title", locale);
   const desc = getLangField(item, "desc", locale);
-  const author = getLangField(item.authors?.[0], "name", locale);
   const img = item[cfg.image];
   const cover = getImageUrl(
     img?.formats?.large?.url || img?.formats?.medium?.url || img?.url,
@@ -101,9 +111,9 @@ export default function AppReader() {
       <SEO title={title} description={desc} noIndex />
       {header}
       <h1 className="applib__reader-title">{title}</h1>
+      <AppAuthor author={item.authors?.[0]} locale={locale} />
       <p className="applib__reader-meta">
         {formatLocalizedDate(item.publishDate, locale)}
-        {author ? ` · ${author}` : ""}
       </p>
       {cover && <img className="applib__reader-cover" src={cover} alt="" />}
       {desc && <p className="applib__reader-desc">{desc}</p>}

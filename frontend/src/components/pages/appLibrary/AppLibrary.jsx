@@ -72,6 +72,41 @@ export function AppLangSwitch() {
   );
 }
 
+export function AppAuthor({ author, locale }) {
+  if (!author) return null;
+
+  const img = author.profile_img;
+  const photo = getImageUrl(
+    img?.formats?.thumbnail?.url || img?.formats?.small?.url || img?.url,
+  );
+  const name = getLangField(author, "name", locale);
+  const position = getLangField(author, "position", locale);
+
+  return (
+    <div className="applib__author">
+      {photo ? (
+        <img
+          className="applib__author-photo"
+          src={photo}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <span className="applib__author-photo applib__author-photo--empty">
+          {(name || "?").charAt(0)}
+        </span>
+      )}
+      <div className="applib__author-info">
+        <span className="applib__author-name">{name}</span>
+        {position && (
+          <span className="applib__author-position">{position}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function AppLibrary() {
   const { locale } = useLocale();
   const texts = APP_TEXTS[locale] || APP_TEXTS.ru;
@@ -129,7 +164,12 @@ export default function AppLibrary() {
       `&fields[3]=desc_ru&fields[4]=desc_kk&fields[5]=desc_en` +
       `&fields[6]=slug&fields[7]=publishDate` +
       `&populate[${cfg.image}][fields][0]=url` +
-      `&populate[${cfg.image}][fields][1]=formats`;
+      `&populate[${cfg.image}][fields][1]=formats` +
+      (type === "blogs"
+        ? `&populate[authors][fields][0]=name_ru&populate[authors][fields][1]=name_kk&populate[authors][fields][2]=name_en` +
+          `&populate[authors][fields][3]=position_ru&populate[authors][fields][4]=position_kk&populate[authors][fields][5]=position_en` +
+          `&populate[authors][populate][profile_img][fields][0]=url&populate[authors][populate][profile_img][fields][1]=formats`
+        : "");
 
     if (cat) url += `&filters[categories][documentId][$eq]=${cat}`;
     if (locale !== "ru") url += `&filters[${titleField}][$notNull]=true`;
@@ -268,6 +308,9 @@ export default function AppLibrary() {
                 />
               )}
               <div className="applib__card-body">
+                {type === "blogs" && (
+                  <AppAuthor author={item.authors?.[0]} locale={locale} />
+                )}
                 <p className="applib__card-title">
                   {getLangField(item, "title", locale)}
                 </p>

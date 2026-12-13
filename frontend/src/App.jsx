@@ -57,6 +57,9 @@ const AppLibrary = lazy(
 const AppReader = lazy(
   () => import("./components/pages/appLibrary/AppReader.jsx"),
 );
+const AppLangRedirect = lazy(
+  () => import("./components/pages/appLibrary/AppLangRedirect.jsx"),
+);
 
 // FooterLinks
 
@@ -76,7 +79,7 @@ export default function App() {
   useYandexMetrika();
   useMetaPixel();
   const { pathname } = useLocation();
-  const isAppMode = /^\/(ru|kk|en)\/app(\/|$)/.test(pathname);
+  const isAppMode = /^\/((ru|kk|en)\/)?app(\/|$)/.test(pathname);
 
   useEffect(() => {
     if ("scrollRestoration" in window.history) {
@@ -154,6 +157,8 @@ export default function App() {
               {/* Тег */}
               <Route path="/:locale/tag/:id" element={<TagPage />} />
               {/* База статей для приложения */}
+              <Route path="/app" element={<AppLangRedirect />} />
+              <Route path="/app/:type/:slug" element={<AppLangRedirect />} />
               <Route path="/:locale/app" element={<AppLibrary />} />
               <Route path="/:locale/app/:type/:slug" element={<AppReader />} />
               {/* 404 */}

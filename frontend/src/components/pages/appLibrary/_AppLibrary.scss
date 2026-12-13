@@ -185,6 +185,51 @@
     opacity: 0.6;
   }
 
+  .applib__author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .applib__reader-title + .applib__author {
+    margin-top: 14px;
+  }
+
+  .applib__author-photo {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: rgb(240, 240, 240);
+  }
+
+  .applib__author-photo--empty {
+    display: grid;
+    place-items: center;
+    color: variables.$primary-color;
+    font-weight: 700;
+  }
+
+  .applib__author-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .applib__author-name {
+    color: black;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .applib__author-position {
+    font-size: 13px;
+    line-height: 1.3;
+    opacity: 0.7;
+  }
+
   .applib__status {
     margin-top: 20px;
     text-align: center;
