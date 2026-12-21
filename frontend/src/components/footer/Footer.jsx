@@ -2,6 +2,7 @@ import { useLocale } from "../../context/LocaleContext.jsx";
 import { translations } from "../../utils/translations.js";
 
 import FooterContent from "./FooterContent/FooterContent.jsx";
+import LiveInternetCounter from "../LiveInternetCounter.jsx";
 
 export default function Footer() {
   const { locale } = useLocale();
@@ -21,6 +22,7 @@ export default function Footer() {
             {t.footerRightsYear} {t.footerRightsReserved}
           </p>
         </div>
+        <LiveInternetCounter />
       </div>
     </footer>
   );
