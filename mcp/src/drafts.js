@@ -325,7 +325,10 @@ async function buildMaterialData(cfg, args, fileName, options = {}) {
   let coverId;
   if (args.coverUrl) {
     coverId = await uploadFromUrl(args.coverUrl, fileName, {
-      alternativeText: multilang(args.coverAlt) || multilang(args.title),
+      alternativeText:
+        multilang(args.coverAlt) ||
+        multilang(args.title) ||
+        multilang(options.currentTitle),
       caption: multilang(args.coverCaption),
     });
     data[cfg.image] = coverId;
@@ -455,18 +458,29 @@ export function registerDraftTools(server) {
       const cfg = DRAFT_TYPES[args.type];
       const current = (
         await strapi(
-          `${cfg.endpoint}/${args.documentId}?${query({ status: "draft", "fields[0]": "slug" })}`,
+          `${cfg.endpoint}/${args.documentId}?${query({
+            status: "draft",
+            "fields[0]": "slug",
+            "fields[1]": "title_ru",
+            "fields[2]": "title_kk",
+            "fields[3]": "title_en",
+          })}`,
         )
       ).data;
       if (!current) throw new Error("Материал не найден");
 
-      const existingOgImageId =
-        args.og && !args.coverUrl
-          ? await currentOgImageId(cfg.endpoint, args.documentId)
+      const existingOg =
+        args.og || args.coverUrl
+          ? await currentOg(cfg.endpoint, args.documentId)
           : undefined;
 
       const data = await buildMaterialData(cfg, args, current.slug, {
-        existingOgImageId,
+        existingOg,
+        currentTitle: {
+          ru: current.title_ru,
+          kk: current.title_kk,
+          en: current.title_en,
+        },
       });
       if (Object.keys(data).length === 0) {
         throw new Error("Не передано ни одного поля");
