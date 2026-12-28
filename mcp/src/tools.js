@@ -198,6 +198,9 @@ export function createServer() {
         "populate[authors][fields][0]": "name_ru",
         "populate[SEO]": true,
         "populate[OG][populate][0]": "og_image",
+        [`populate[${cfg.image}][fields][0]`]: "url",
+        [`populate[${cfg.image}][fields][1]`]: "alternativeText",
+        [`populate[${cfg.image}][fields][2]`]: "caption",
       };
 
       let item;
@@ -221,6 +224,13 @@ export function createServer() {
         tags: (item.tags || []).map((tag) => tag.name_ru),
         categories: (item[cfg.categories] || []).map((cat) => cat.name_ru),
         authors: (item.authors || []).map((author) => author.name_ru),
+        cover: item[cfg.image]
+          ? {
+              url: item[cfg.image].url,
+              alt: item[cfg.image].alternativeText,
+              caption: item[cfg.image].caption,
+            }
+          : null,
         seo: item.SEO || null,
         og: item.OG
           ? {

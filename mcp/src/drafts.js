@@ -284,13 +284,6 @@ async function currentOg(endpoint, documentId) {
   return res.data?.OG || null;
 }
 
-async function currentOgImageId(endpoint, documentId) {
-  const res = await strapi(
-    `${endpoint}/${documentId}?${query({ status: "draft", "populate[OG][populate][0]": "og_image" })}`,
-  );
-  return res.data?.OG?.og_image?.id;
-}
-
 async function buildMaterialData(cfg, args, fileName, options = {}) {
   if (args.faq && !cfg.faq) {
     throw new Error("FAQ есть только у статей (articles)");
@@ -348,9 +341,16 @@ async function buildMaterialData(cfg, args, fileName, options = {}) {
       }
     : args.og;
 
-  if (og) {
-    data.OG = ogData(og);
-    const ogImage = coverId ?? options.existingOgImageId;
+  if (og || (coverId && options.existingOg !== undefined)) {
+    const existing = options.existingOg || {};
+    const kept = {};
+    for (const lang of LANGS) {
+      for (const key of [`og_title_${lang}`, `og_desc_${lang}`]) {
+        if (existing[key]) kept[key] = existing[key];
+      }
+    }
+    data.OG = { ...kept, ...ogData(og || {}) };
+    const ogImage = coverId ?? existing.og_image?.id;
     if (ogImage) data.OG.og_image = ogImage;
   }
 
