@@ -27,7 +27,7 @@ export async function strapi(pathAndQuery, options = {}) {
   return body;
 }
 
-export async function uploadFromUrl(url, name) {
+export async function uploadFromUrl(url, name, info = {}) {
   let target;
   try {
     target = new URL(url);
@@ -58,6 +58,14 @@ export async function uploadFromUrl(url, name) {
 
   const ext = type.split("/")[1].replace("jpeg", "jpg").replace("+xml", "");
   const form = new FormData();
+  form.append(
+    "fileInfo",
+    JSON.stringify({
+      name,
+      alternativeText: info.alternativeText || "",
+      caption: info.caption || "",
+    }),
+  );
   form.append("files", new Blob([buffer], { type }), `${name}.${ext}`);
 
   const upload = await fetch(`${config.strapiUrl}/api/upload`, {

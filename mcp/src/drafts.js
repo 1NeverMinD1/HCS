@@ -77,6 +77,9 @@ const TRANSLIT = {
 const MARKDOWN_HELP =
   "Текст в Markdown: ## и ### заголовки, абзацы, списки (- и 1.), > цитата, таблицы через | со строкой | --- |, **жирный**, *курсив*, [текст](https://...), --- разделитель. Вставка существующего скрипта отдельной строкой [[embed:имя_скрипта]], видео отдельной строкой [[video:slug]]. Имена скриптов и slug видео бери из list_taxonomies. HTML и картинки внутри текста не поддерживаются.";
 
+const OG_HELP =
+  "OG (превью при репосте в соцсети и мессенджеры): если og не передан, при создании берутся заголовок и описание материала, а OG-картинкой становится обложка. Передавай og, если нужен отдельный, более цепляющий текст для соцсетей.";
+
 const documentIdSchema = z
   .string()
   .regex(/^[a-z0-9]+$/i, "Некорректный documentId");
@@ -114,6 +117,14 @@ const seoSchema = z
   })
   .optional()
   .describe("SEO-поля, необязательно");
+
+const ogSchema = z
+  .object({
+    title: langOptional("OG-заголовок для соцсетей").optional(),
+    description: langOptional("OG-описание для соцсетей").optional(),
+  })
+  .optional()
+  .describe("OG-поля для превью в соцсетях");
 
 const relationIds = (description) =>
   z.array(documentIdSchema).optional().describe(description);
@@ -164,8 +175,9 @@ async function uniqueSlug(endpoint, base) {
 function toIso(value) {
   if (!value) return new Date().toISOString();
   const date = new Date(value);
-  if (Number.isNaN(date.getTime()))
+  if (Number.isNaN(date.getTime())) {
     throw new Error(`Некорректная дата: ${value}`);
+  }
   return date.toISOString();
 }
 
@@ -247,9 +259,26 @@ function seoData(seo) {
   return data;
 }
 
-async function buildMaterialData(cfg, args, fileName) {
-  if (args.faq && !cfg.faq)
+function ogData(og) {
+  const data = {};
+  for (const lang of LANGS) {
+    if (og.title?.[lang]) data[`og_title_${lang}`] = og.title[lang];
+    if (og.description?.[lang]) data[`og_desc_${lang}`] = og.description[lang];
+  }
+  return data;
+}
+
+async function currentOgImageId(endpoint, documentId) {
+  const res = await strapi(
+    `${endpoint}/${documentId}?${query({ status: "draft", "populate[OG][populate][0]": "og_image" })}`,
+  );
+  return res.data?.OG?.og_image?.id;
+}
+
+async function buildMaterialData(cfg, args, fileName, options = {}) {
+  if (args.faq && !cfg.faq) {
     throw new Error("FAQ есть только у статей (articles)");
+  }
   if (args.desc?.ru && args.desc.ru.length > 200) {
     throw new Error(`desc.ru длиннее 200 символов (${args.desc.ru.length})`);
   }
@@ -284,8 +313,27 @@ async function buildMaterialData(cfg, args, fileName) {
   if (embeds.scriptIds.length) data.scripts = embeds.scriptIds;
   if (embeds.videoIds.length) data.videos = embeds.videoIds;
 
-  if (args.coverUrl)
-    data[cfg.image] = await uploadFromUrl(args.coverUrl, fileName);
+  let coverId;
+  if (args.coverUrl) {
+    coverId = await uploadFromUrl(args.coverUrl, fileName, {
+      alternativeText: args.coverAlt || args.title?.ru || "",
+      caption: args.coverCaption || "",
+    });
+    data[cfg.image] = coverId;
+  }
+
+  const og = options.isCreate
+    ? {
+        title: { ...args.title, ...args.og?.title },
+        description: { ...args.desc, ...args.og?.description },
+      }
+    : args.og;
+
+  if (og) {
+    data.OG = ogData(og);
+    const ogImage = coverId ?? options.existingOgImageId;
+    if (ogImage) data.OG.og_image = ogImage;
+  }
 
   return data;
 }
@@ -306,7 +354,18 @@ const materialFields = {
     .string()
     .optional()
     .describe("Прямая https-ссылка на картинку обложки"),
+  coverAlt: z
+    .string()
+    .optional()
+    .describe(
+      "Описание обложки (alt) для поиска и незрячих; по умолчанию заголовок",
+    ),
+  coverCaption: z
+    .string()
+    .optional()
+    .describe("Подпись к обложке, обычно источник фото"),
   seo: seoSchema,
+  og: ogSchema,
 };
 
 export function registerDraftTools(server) {
@@ -314,7 +373,7 @@ export function registerDraftTools(server) {
     "create_draft",
     {
       title: "Создать черновик материала",
-      description: `Создаёт ЧЕРНОВИК статьи, новости или блога ЖКХ 24. Ничего не публикует: публикует редактор в админке. Русская версия обязательна, казахская и английская — по возможности. FAQ (вопрос-ответ) только у статей. ${MARKDOWN_HELP}`,
+      description: `Создаёт ЧЕРНОВИК статьи, новости или блога ЖКХ 24. Ничего не публикует: публикует редактор в админке. Русская версия обязательна, казахская и английская — по возможности. FAQ (вопрос-ответ) только у статей. ${OG_HELP} ${MARKDOWN_HELP}`,
       inputSchema: {
         type: z.enum(["articles", "news", "blogs"]),
         title: langRequired("Заголовок"),
@@ -348,7 +407,7 @@ export function registerDraftTools(server) {
         cfg.endpoint,
         slugify(args.slug || args.title.ru),
       );
-      const data = await buildMaterialData(cfg, args, slug);
+      const data = await buildMaterialData(cfg, args, slug, { isCreate: true });
       data.slug = slug;
       data.publishDate ??= toIso();
       data.send_to_tg = false;
@@ -365,7 +424,7 @@ export function registerDraftTools(server) {
     "update_draft",
     {
       title: "Изменить черновик материала",
-      description: `Меняет черновик статьи, новости или блога. Передавай только поля, которые нужно изменить: переданное поле заменяется целиком (например, content.ru — весь текст). Опубликованные материалы менять нельзя. ${MARKDOWN_HELP}`,
+      description: `Меняет черновую версию статьи, новости или блога. Передавай только поля, которые нужно изменить: переданное поле заменяется целиком (например, content.ru — весь текст, og — все OG-поля). Если материал уже опубликован, правка сохраняется только в черновой версии и попадёт на сайт после публикации редактором в админке. ${OG_HELP} ${MARKDOWN_HELP}`,
       inputSchema: {
         type: z.enum(["articles", "news", "blogs"]),
         documentId: documentIdSchema,
@@ -394,25 +453,34 @@ export function registerDraftTools(server) {
           `${cfg.endpoint}/${args.documentId}?${query({ status: "draft", "fields[0]": "slug" })}`,
         )
       ).data;
-      if (!current) throw new Error("Черновик не найден");
-      if (await isPublished(cfg.endpoint, args.documentId)) {
-        throw new Error(
-          "Материал уже опубликован. Через MCP можно менять только неопубликованные черновики",
-        );
+      if (!current) throw new Error("Материал не найден");
+
+      const existingOgImageId =
+        args.og && !args.coverUrl
+          ? await currentOgImageId(cfg.endpoint, args.documentId)
+          : undefined;
+
+      const data = await buildMaterialData(cfg, args, current.slug, {
+        existingOgImageId,
+      });
+      if (Object.keys(data).length === 0) {
+        throw new Error("Не передано ни одного поля");
       }
 
-      const data = await buildMaterialData(cfg, args, current.slug);
-      if (Object.keys(data).length === 0)
-        throw new Error("Не передано ни одного поля");
-
+      const published = await isPublished(cfg.endpoint, args.documentId);
       const res = await strapi(
         `${cfg.endpoint}/${args.documentId}?status=draft`,
-        {
-          method: "PUT",
-          body: JSON.stringify({ data }),
-        },
+        { method: "PUT", body: JSON.stringify({ data }) },
       );
-      return draftResult(cfg.uid, res.data);
+      return draftResult(
+        cfg.uid,
+        res.data,
+        published
+          ? {
+              note: "Материал уже опубликован. Изменения сохранены в черновой версии и появятся на сайте только после того, как редактор нажмёт Publish в админке.",
+            }
+          : {},
+      );
     }),
   );
 
@@ -480,7 +548,7 @@ export function registerDraftTools(server) {
     {
       title: "Создать черновик «Вопрос-ответ»",
       description:
-        "Создаёт ЧЕРНОВИК страницы раздела «Вопрос-ответ» ЖКХ 24. Заголовок — это сам вопрос. Разделы: shortAnswer — короткий ответ, practice — как это работает на практике, law — что говорит закон (со ссылками на статьи). Каждый раздел в Markdown, но без таблиц, разделителей и вставок.",
+        "Создаёт ЧЕРНОВИК страницы раздела «Вопрос-ответ» ЖКХ 24. Заголовок — это сам вопрос. Разделы: shortAnswer — короткий ответ, practice — как это работает на практике, law — что говорит закон (со ссылками на статьи). Каждый раздел в Markdown, но без таблиц, разделителей и вставок. OG по умолчанию берётся из вопроса и короткого ответа.",
       inputSchema: {
         title: langRequired("Вопрос"),
         shortAnswer: langOptional("Короткий ответ").optional(),
@@ -494,6 +562,7 @@ export function registerDraftTools(server) {
           .optional()
           .describe("Дата YYYY-MM-DD, по умолчанию сегодня"),
         seo: seoSchema,
+        og: ogSchema,
         slug: z.string().optional(),
       },
       annotations: {
@@ -523,8 +592,20 @@ export function registerDraftTools(server) {
         }
         content.push(item);
       }
-      if (content.length === 0)
+      if (content.length === 0) {
         throw new Error("Нужен хотя бы один раздел ответа");
+      }
+
+      const shortDesc = {};
+      for (const lang of LANGS) {
+        const text = args.shortAnswer?.[lang];
+        if (text) {
+          shortDesc[lang] = text
+            .replace(/[#*>`_\[\]]/g, "")
+            .trim()
+            .slice(0, 200);
+        }
+      }
 
       const slug = await uniqueSlug(
         "q-and-as",
@@ -535,6 +616,10 @@ export function registerDraftTools(server) {
         publishDate: toIso(args.publishDate).slice(0, 10),
         Content: content,
         send_to_tg: false,
+        OG: ogData({
+          title: { ...args.title, ...args.og?.title },
+          description: { ...shortDesc, ...args.og?.description },
+        }),
       };
       for (const lang of LANGS) {
         if (args.title[lang]) data[`title_${lang}`] = args.title[lang];

@@ -196,6 +196,8 @@ export function createServer() {
         "populate[tags][fields][0]": "name_ru",
         [`populate[${cfg.categories}][fields][0]`]: "name_ru",
         "populate[authors][fields][0]": "name_ru",
+        "populate[SEO]": true,
+        "populate[OG][populate][0]": "og_image",
       };
 
       let item;
@@ -219,6 +221,22 @@ export function createServer() {
         tags: (item.tags || []).map((tag) => tag.name_ru),
         categories: (item[cfg.categories] || []).map((cat) => cat.name_ru),
         authors: (item.authors || []).map((author) => author.name_ru),
+        seo: item.SEO || null,
+        og: item.OG
+          ? {
+              title: {
+                ru: item.OG.og_title_ru,
+                kk: item.OG.og_title_kk,
+                en: item.OG.og_title_en,
+              },
+              description: {
+                ru: item.OG.og_desc_ru,
+                kk: item.OG.og_desc_kk,
+                en: item.OG.og_desc_en,
+              },
+              image: item.OG.og_image?.url || null,
+            }
+          : null,
         content: {
           ru: blocksToMarkdown(item.content_ru),
           kk: blocksToMarkdown(item.content_kk),
