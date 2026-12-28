@@ -277,6 +277,13 @@ function ogData(og) {
   return data;
 }
 
+async function currentOg(endpoint, documentId) {
+  const res = await strapi(
+    `${endpoint}/${documentId}?${query({ status: "draft", "populate[OG][populate][0]": "og_image" })}`,
+  );
+  return res.data?.OG || null;
+}
+
 async function currentOgImageId(endpoint, documentId) {
   const res = await strapi(
     `${endpoint}/${documentId}?${query({ status: "draft", "populate[OG][populate][0]": "og_image" })}`,
