@@ -259,6 +259,15 @@ function seoData(seo) {
   return data;
 }
 
+function multilang(value) {
+  if (!value) return "";
+  const parts = LANGS.map((lang) =>
+    (value[lang] || "").replace(/\|/g, "/").trim(),
+  );
+  while (parts.length && !parts[parts.length - 1]) parts.pop();
+  return parts.join("|");
+}
+
 function ogData(og) {
   const data = {};
   for (const lang of LANGS) {
@@ -316,8 +325,8 @@ async function buildMaterialData(cfg, args, fileName, options = {}) {
   let coverId;
   if (args.coverUrl) {
     coverId = await uploadFromUrl(args.coverUrl, fileName, {
-      alternativeText: args.coverAlt || args.title?.ru || "",
-      caption: args.coverCaption || "",
+      alternativeText: multilang(args.coverAlt) || multilang(args.title),
+      caption: multilang(args.coverCaption),
     });
     data[cfg.image] = coverId;
   }
@@ -354,16 +363,12 @@ const materialFields = {
     .string()
     .optional()
     .describe("Прямая https-ссылка на картинку обложки"),
-  coverAlt: z
-    .string()
-    .optional()
-    .describe(
-      "Описание обложки (alt) для поиска и незрячих; по умолчанию заголовок",
-    ),
-  coverCaption: z
-    .string()
-    .optional()
-    .describe("Подпись к обложке, обычно источник фото"),
+  coverAlt: langOptional(
+    "Описание обложки (alt) на каждом языке; по умолчанию заголовок",
+  ).optional(),
+  coverCaption: langOptional(
+    "Подпись к обложке на каждом языке, обычно источник фото или ссылка на него",
+  ).optional(),
   seo: seoSchema,
   og: ogSchema,
 };
