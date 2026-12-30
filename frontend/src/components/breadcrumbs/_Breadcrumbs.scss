@@ -3,7 +3,7 @@
 
   &__list {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     list-style: none;
     padding: 0;
@@ -15,8 +15,15 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    flex-shrink: 0;
     font-size: 18px;
     line-height: 1.4;
+
+    &:last-child {
+      flex: 1 1 auto;
+      flex-shrink: 1;
+      min-width: 0;
+    }
   }
 
   &__link {
@@ -33,7 +40,8 @@
   &__current {
     color: #1a1a1a;
     font-weight: 500;
-    max-width: 320px;
+    min-width: 0;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -53,7 +61,7 @@
     }
 
     &__current {
-      max-width: 200px;
+      max-width: 100%;
     }
   }
 }
