@@ -202,6 +202,16 @@
   opacity: 0.7;
 }
 
+@media (max-width: 1600px) {
+  .blogscontent__layout {
+    margin-inline: 60px;
+  }
+
+  .blogscontent__layout-sidemenu {
+    flex-basis: 32%;
+  }
+}
+
 @media (max-width: 1280px) {
   .blogscontent__layout {
     margin-inline: 40px;

@@ -295,6 +295,16 @@
   }
 }
 
+@media (max-width: 1600px) {
+  .eventscontent__layout {
+    margin-inline: 60px;
+  }
+
+  .eventscontent__layout-sidemenu {
+    flex-basis: 32%;
+  }
+}
+
 @media (max-width: 1280px) {
   .eventscontent__layout {
     margin-inline: 40px;
